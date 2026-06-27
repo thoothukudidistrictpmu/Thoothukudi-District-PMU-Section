@@ -10,14 +10,25 @@ import JourneySection from './components/JourneySection';
 import Contributors from './components/Contributors';
 import GallerySection from './components/GallerySection';
 import Footer from './components/Footer';
+import ThoothukudiDetailsPage from './components/ThoothukudiDetailsPage';
 
 export default function App() {
   const [language, setLanguage] = useState<'en' | 'ta'>('en');
   const [activeSection, setActiveSection] = useState<string>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'about'>('home');
 
   // Handle smooth scroll navigation
   const handleNavigate = (sectionId: string) => {
     setActiveSection(sectionId);
+    
+    if (sectionId === 'about') {
+      setCurrentPage('about');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    
+    const wasOnAboutPage = currentPage === 'about';
+    setCurrentPage('home');
     
     if (sectionId === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -31,23 +42,35 @@ export default function App() {
       elementId = 'journey'; // Projects maps to our Journey milestones
     }
 
-    const element = document.getElementById(elementId);
-    if (element) {
-      // Offset scrolling slightly to account for the sticky header
-      const headerOffset = 110; 
-      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-      const offsetPosition = elementPosition - headerOffset;
+    const scrollToTarget = () => {
+      const element = document.getElementById(elementId);
+      if (element) {
+        // Offset scrolling slightly to account for the sticky header
+        const headerOffset = 110; 
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - headerOffset;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      }
+    };
+
+    if (wasOnAboutPage) {
+      // Delay slightly to let the home elements mount in the DOM
+      setTimeout(scrollToTarget, 100);
+    } else {
+      scrollToTarget();
     }
   };
 
   // Scroll spy to update the active nav link automatically as user scrolls
   useEffect(() => {
     const handleScroll = () => {
+      if (currentPage !== 'home') {
+        return;
+      }
       const scrollPosition = window.scrollY + 180;
 
       // Define section thresholds
@@ -79,7 +102,7 @@ export default function App() {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [currentPage]);
 
   return (
     <div id="app-root" className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-brand-primary/20 selection:text-brand-primary">
@@ -109,53 +132,60 @@ export default function App() {
       />
 
       {/* Main Container */}
-      <main className="w-full">
-        {/* Hero Banner Section */}
-        <Hero 
+      {currentPage === 'about' ? (
+        <ThoothukudiDetailsPage 
           currentLanguage={language} 
-          onNavigate={handleNavigate} 
+          onBack={() => handleNavigate('home')} 
         />
+      ) : (
+        <main className="w-full">
+          {/* Hero Banner Section */}
+          <Hero 
+            currentLanguage={language} 
+            onNavigate={handleNavigate} 
+          />
 
-        {/* About Section */}
-        <AboutUs 
-          currentLanguage={language} 
-        />
+          {/* About Section */}
+          <AboutUs 
+            currentLanguage={language} 
+          />
 
-        {/* CSR Regulations Section */}
-        <CsrSection 
-          currentLanguage={language} 
-        />
+          {/* CSR Regulations Section */}
+          <CsrSection 
+            currentLanguage={language} 
+          />
 
-        {/* Services & Humanist Quote Section */}
-        <ServicesSection 
-          currentLanguage={language} 
-        />
+          {/* Services & Humanist Quote Section */}
+          <ServicesSection 
+            currentLanguage={language} 
+          />
 
-        {/* District Profile / Interactive Map Section */}
-        <DistrictProfile 
-          currentLanguage={language} 
-        />
+          {/* District Profile / Interactive Map Section */}
+          <DistrictProfile 
+            currentLanguage={language} 
+          />
 
-        {/* President Message & Team Committee Cards */}
-        <PresidentMessage 
-          currentLanguage={language} 
-        />
+          {/* President Message & Team Committee Cards */}
+          <PresidentMessage 
+            currentLanguage={language} 
+          />
 
-        {/* Journey So Far Progress Counter */}
-        <JourneySection 
-          currentLanguage={language} 
-        />
+          {/* Journey So Far Progress Counter */}
+          <JourneySection 
+            currentLanguage={language} 
+          />
 
-        {/* Corporate Contributors Logs */}
-        <Contributors 
-          currentLanguage={language} 
-        />
+          {/* Corporate Contributors Logs */}
+          <Contributors 
+            currentLanguage={language} 
+          />
 
-        {/* Photo Gallery Grid */}
-        <GallerySection 
-          currentLanguage={language} 
-        />
-      </main>
+          {/* Photo Gallery Grid */}
+          <GallerySection 
+            currentLanguage={language} 
+          />
+        </main>
+      )}
 
       {/* Footer and District Links */}
       <Footer 
